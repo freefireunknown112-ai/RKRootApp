@@ -4,7 +4,6 @@ package com.rk.root;
 import android.app.*;
 import android.os.*;
 import android.graphics.Color;
-import android.view.*;
 import android.widget.*;
 import android.content.*;
 import android.content.pm.*;
@@ -14,12 +13,14 @@ import java.util.*;
 public class MainActivity extends Activity {
 
     LinearLayout layout;
+    LinearLayout appListLayout;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
         ScrollView scroll = new ScrollView(this);
+
         layout = new LinearLayout(this);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(24, 30, 24, 24);
@@ -44,11 +45,22 @@ public class MainActivity extends Activity {
             suFound ? Color.GREEN : Color.RED
         );
 
+        addText(
+            "Note: SU file detection does not confirm root access.",
+            13,
+            Color.LTGRAY
+        );
+
         addText("MAGISK", 20, Color.WHITE);
         addButton("Open Magisk", this::openMagisk);
 
         addText("INSTALLED APPS", 22, Color.WHITE);
+
         addButton("Refresh App List", this::showApps);
+
+        appListLayout = new LinearLayout(this);
+        appListLayout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(appListLayout);
 
         showApps();
     }
@@ -85,7 +97,7 @@ public class MainActivity extends Activity {
     }
 
     void showApps() {
-        addText("APP LIST", 18, Color.WHITE);
+        appListLayout.removeAllViews();
 
         PackageManager pm = getPackageManager();
 
@@ -107,12 +119,14 @@ public class MainActivity extends Activity {
 
             Button button = new Button(this);
             button.setText(appName);
-            layout.addView(button);
+            appListLayout.addView(button);
 
             button.setOnClickListener(v -> {
-                Intent launch = pm.getLaunchIntentForPackage(
-                    info.activityInfo.packageName
-                );
+                String packageName =
+                    info.activityInfo.packageName;
+
+                Intent launch =
+                    pm.getLaunchIntentForPackage(packageName);
 
                 if (launch != null) {
                     startActivity(launch);
@@ -121,4 +135,3 @@ public class MainActivity extends Activity {
         }
     }
                 }
-          
